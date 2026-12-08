@@ -1,0 +1,212 @@
+{
+  "catalog_edition": "TVSOP-2026.04",
+  "plans": [
+    {
+      "plan_id": "SOP-N1-FIRE-V1",
+      "edition_version": 1,
+      "status": "superseded",
+      "supersedes_plan_id": null,
+      "superseded_by": "SOP-N1-FIRE-V2",
+      "section_id": "SEC-N1",
+      "bore": "left_bore",
+      "cross_passages": ["XC-01", "XC-02"],
+      "hazard_mode": "fire_smoke",
+      "required_clearance": 1,
+      "allowed_roles": ["duty_monitor", "shift_leader", "vent_engineer", "tunnel_chief"],
+      "effective_start_utc": "2025-01-01T00:00:00Z",
+      "effective_end_utc": "2026-01-01T00:00:00Z",
+      "tags": ["jetfan", "longitudinal_smoke"],
+      "clauses": [
+        {
+          "clause_id": "SOP-N1-FIRE-V1-C1",
+          "fan_ids": ["JF-N01", "JF-N02"],
+          "action": "旧版预案要求上游射流风机全速32m/s正向吹扫（已作废，易扰乱火源下游分层）。",
+          "wind_speed_mps": 32.0,
+          "direction": "forward",
+          "damper_state": "closed",
+          "ips_weight": 1.4
+        }
+      ]
+    },
+    {
+      "plan_id": "SOP-N1-FIRE-V2",
+      "edition_version": 2,
+      "status": "active",
+      "supersedes_plan_id": "SOP-N1-FIRE-V1",
+      "superseded_by": null,
+      "section_id": "SEC-N1",
+      "bore": "left_bore",
+      "cross_passages": ["XC-01", "XC-02"],
+      "hazard_mode": "fire_smoke",
+      "required_clearance": 1,
+      "allowed_roles": ["duty_monitor", "shift_leader", "vent_engineer", "tunnel_chief"],
+      "effective_start_utc": "2026-01-01T00:00:00Z",
+      "effective_end_utc": "2028-01-01T00:00:00Z",
+      "tags": ["jetfan", "longitudinal_smoke"],
+      "clauses": [
+        {
+          "clause_id": "SOP-N1-FIRE-V2-C1",
+          "fan_ids": ["JF-N01", "JF-N02", "JF-N03"],
+          "action": "左线SEC-N1(K10+000至K12+500)发生火灾时，启动火源上游JF-N01、JF-N02正向低速2.8m/s控烟，防止烟气逆流覆盖逃生区。",
+          "wind_speed_mps": 2.8,
+          "direction": "forward",
+          "damper_state": "open",
+          "ips_weight": 1.0
+        },
+        {
+          "clause_id": "SOP-N1-FIRE-V2-C2",
+          "fan_ids": ["JF-N03"],
+          "action": "火点所在区段上方JF-N03立即停机锁定，禁止强吹破坏烟气热分层；同步开启XC-01、XC-02人行横通道正压送风门。",
+          "wind_speed_mps": 0.0,
+          "direction": "locked_off",
+          "damper_state": "open",
+          "ips_weight": 1.15
+        }
+      ]
+    },
+    {
+      "plan_id": "SOP-N2-FIRE-REVOKED",
+      "edition_version": 1,
+      "status": "revoked",
+      "supersedes_plan_id": null,
+      "superseded_by": null,
+      "section_id": "SEC-N2",
+      "bore": "left_bore",
+      "cross_passages": ["XC-02", "XC-03"],
+      "hazard_mode": "fire_smoke",
+      "required_clearance": 1,
+      "allowed_roles": ["duty_monitor", "shift_leader", "vent_engineer", "tunnel_chief"],
+      "effective_start_utc": "2025-06-01T00:00:00Z",
+      "effective_end_utc": "2027-06-01T00:00:00Z",
+      "tags": ["jetfan", "revoked_drill"],
+      "clauses": [
+        {
+          "clause_id": "SOP-N2-FIRE-REV-C1",
+          "fan_ids": ["JF-N04", "JF-N05"],
+          "action": "作废应急演练条款：指令JF-N04与JF-N05同时全功率反转抽排（已于安全复核中撤销）。",
+          "wind_speed_mps": -28.0,
+          "direction": "reverse",
+          "damper_state": "closed",
+          "ips_weight": 1.6
+        }
+      ]
+    },
+    {
+      "plan_id": "SOP-N2-FIRE-V3",
+      "edition_version": 3,
+      "status": "active",
+      "supersedes_plan_id": "SOP-N2-FIRE-REVOKED",
+      "superseded_by": null,
+      "section_id": "SEC-N2",
+      "bore": "left_bore",
+      "cross_passages": ["XC-02", "XC-03"],
+      "hazard_mode": "fire_smoke",
+      "required_clearance": 1,
+      "allowed_roles": ["duty_monitor", "shift_leader", "vent_engineer", "tunnel_chief"],
+      "effective_start_utc": "2026-01-01T00:00:00Z",
+      "effective_end_utc": "2028-01-01T00:00:00Z",
+      "tags": ["jetfan", "cross_passage_pressurization"],
+      "clauses": [
+        {
+          "clause_id": "SOP-N2-FIRE-V3-C1",
+          "fan_ids": ["JF-N04", "JF-N05", "JF-N06"],
+          "action": "左线SEC-N2(K12+500至K15+000)火情扩散至XC-02或XC-03横通道附近时，上游JF-N04维持3.2m/s临界风速定向推烟，火源下游JF-N05与JF-N06停机避让排烟竖井。",
+          "wind_speed_mps": 3.2,
+          "direction": "forward",
+          "damper_state": "open",
+          "ips_weight": 1.05
+        },
+        {
+          "clause_id": "SOP-N2-FIRE-V3-C2",
+          "fan_ids": ["JF-N04"],
+          "action": "仅当主线拥堵滞留人员位于火源下游且指挥长核准后，JF-N04方可切换低频1.5m/s温和引导，严禁直接高速反吹。",
+          "wind_speed_mps": 1.5,
+          "direction": "forward",
+          "damper_state": "open",
+          "ips_weight": 1.2
+        }
+      ]
+    },
+    {
+      "plan_id": "SOP-S1-CO-V1",
+      "edition_version": 1,
+      "status": "active",
+      "supersedes_plan_id": null,
+      "superseded_by": null,
+      "section_id": "SEC-S1",
+      "bore": "right_bore",
+      "cross_passages": ["XC-01", "XC-02"],
+      "hazard_mode": "co_exceed",
+      "required_clearance": 1,
+      "allowed_roles": ["duty_monitor", "shift_leader", "vent_engineer", "tunnel_chief"],
+      "effective_start_utc": "2026-01-01T00:00:00Z",
+      "effective_end_utc": "2028-01-01T00:00:00Z",
+      "tags": ["co_dilution", "jetfan"],
+      "clauses": [
+        {
+          "clause_id": "SOP-S1-CO-V1-C1",
+          "fan_ids": ["JF-S01", "JF-S02", "JF-S03"],
+          "action": "右线SEC-S1一氧化碳浓度连续3分钟超过100ppm时，分级启动JF-S01、JF-S02正向4.5m/s稀释通风，能见度VI低于0.0075/m时追加JF-S03联动。",
+          "wind_speed_mps": 4.5,
+          "direction": "forward",
+          "damper_state": "open",
+          "ips_weight": 1.0
+        }
+      ]
+    },
+    {
+      "plan_id": "SOP-SHAFT-V1-HV",
+      "edition_version": 2,
+      "status": "active",
+      "supersedes_plan_id": null,
+      "superseded_by": null,
+      "section_id": "SHAFT-V1",
+      "bore": "exhaust_shaft",
+      "cross_passages": ["XC-04", "XC-05"],
+      "hazard_mode": "fire_smoke",
+      "required_clearance": 4,
+      "allowed_roles": ["vent_engineer", "tunnel_chief"],
+      "effective_start_utc": "2026-01-01T00:00:00Z",
+      "effective_end_utc": "2028-01-01T00:00:00Z",
+      "tags": ["axial_shaft", "hv_substation_cutover"],
+      "clauses": [
+        {
+          "clause_id": "SOP-SHAFT-V1-HV-C1",
+          "fan_ids": ["AX-V1", "AX-V2"],
+          "action": "1号排烟竖井高压变电所倒闸后，联动开启AX-V1轴流排烟风机全风量模式，排烟风阀全开并闭锁服务通道防火阀。",
+          "wind_speed_mps": 18.0,
+          "direction": "exhaust",
+          "damper_state": "open",
+          "ips_weight": 1.1
+        }
+      ]
+    },
+    {
+      "plan_id": "SOP-XC-PRESS-V2",
+      "edition_version": 2,
+      "status": "active",
+      "supersedes_plan_id": null,
+      "superseded_by": null,
+      "section_id": "SEC-N3",
+      "bore": "cross_passage",
+      "cross_passages": ["XC-04", "XC-05", "XC-06"],
+      "hazard_mode": "fire_smoke",
+      "required_clearance": 3,
+      "allowed_roles": ["shift_leader", "vent_engineer", "tunnel_chief"],
+      "effective_start_utc": "2026-01-01T00:00:00Z",
+      "effective_end_utc": "2028-01-01T00:00:00Z",
+      "tags": ["cross_passage_pressurization", "smoke_barrier"],
+      "clauses": [
+        {
+          "clause_id": "SOP-XC-PRESS-V2-C1",
+          "fan_ids": ["JF-S07", "JF-S08"],
+          "action": "开启XC-04至XC-06车行与人行横通道防烟门前，须在非起火侧右线启动JF-S07、JF-S08维持35Pa正压风幕，阻断浓烟窜入避难洞。",
+          "wind_speed_mps": 2.4,
+          "direction": "forward",
+          "damper_state": "open",
+          "ips_weight": 1.1
+        }
+      ]
+    }
+  ]
+}

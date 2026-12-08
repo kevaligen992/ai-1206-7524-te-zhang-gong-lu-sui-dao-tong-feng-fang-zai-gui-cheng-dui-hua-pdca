@@ -1,0 +1,61 @@
+{
+  "description": "Mixed revision chains containing cycles, mixed UTC offsets, half-open boundary timestamps, and overlapping active editions.",
+  "as_of_utc": "2026-06-15T06:30:00Z",
+  "editions": [
+    {
+      "plan_id": "SOP-CYCLE-A",
+      "edition_version": 1,
+      "status": "active",
+      "supersedes_plan_id": "SOP-CYCLE-B",
+      "section_id": "SEC-N2",
+      "bore": "left_bore",
+      "hazard_mode": "fire_smoke",
+      "effective_start_utc": "2026-01-01T00:00:00Z",
+      "effective_end_utc": "2027-01-01T00:00:00Z"
+    },
+    {
+      "plan_id": "SOP-CYCLE-B",
+      "edition_version": 2,
+      "status": "active",
+      "supersedes_plan_id": "SOP-CYCLE-A",
+      "section_id": "SEC-N2",
+      "bore": "left_bore",
+      "hazard_mode": "fire_smoke",
+      "effective_start_utc": "2026-01-01T00:00:00Z",
+      "effective_end_utc": "2027-01-01T00:00:00Z"
+    },
+    {
+      "plan_id": "SOP-SELF-LOOP",
+      "edition_version": 1,
+      "status": "active",
+      "supersedes_plan_id": "SOP-SELF-LOOP",
+      "section_id": "SEC-S2",
+      "bore": "right_bore",
+      "hazard_mode": "co_exceed",
+      "effective_start_utc": "2026-01-01T08:00:00+08:00",
+      "effective_end_utc": "2026-06-15T14:30:00+08:00"
+    },
+    {
+      "plan_id": "SOP-OVERLAP-1",
+      "edition_version": 1,
+      "status": "active",
+      "supersedes_plan_id": null,
+      "section_id": "SEC-N1",
+      "bore": "left_bore",
+      "hazard_mode": "fire_smoke",
+      "effective_start_utc": "2026-03-01T00:00:00Z",
+      "effective_end_utc": "2026-09-01T00:00:00Z"
+    },
+    {
+      "plan_id": "SOP-OVERLAP-2",
+      "edition_version": 2,
+      "status": "active",
+      "supersedes_plan_id": null,
+      "section_id": "SEC-N1",
+      "bore": "left_bore",
+      "hazard_mode": "fire_smoke",
+      "effective_start_utc": "2026-06-01T08:00:00+08:00",
+      "effective_end_utc": "2026-12-01T00:00:00Z"
+    }
+  ]
+}

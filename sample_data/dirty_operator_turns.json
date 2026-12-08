@@ -1,0 +1,42 @@
+[
+  {
+    "scenario_id": "DIRTY-MULTI-TURN-01",
+    "operator_id": "op_duty_07",
+    "shift_role": "duty_monitor",
+    "clearance_level": 2,
+    "allowed_bores": ["left_bore", "right_bore"],
+    "allowed_sections": ["SEC-N1", "SEC-N2", "SEC-S1", "SEC-S2"],
+    "allowed_cross_passages": ["XC-01", "XC-02", "XC-03"],
+    "as_of_utc": "2026-06-15T14:30:00+08:00",
+    "turns": [
+      "\ufeff左线Ｋ１２＋５００　ＪＦ－Ｎ０４附近货车起火冒烟🔥，\u200b风机怎么控烟？",
+      "如果烟雾快扩到\u200cＸＣ－０３横通道呢，上游风机能直接反吹吗？"
+    ]
+  },
+  {
+    "scenario_id": "DIRTY-ACL-RESTRICTED-02",
+    "operator_id": "op_duty_03",
+    "shift_role": "duty_monitor",
+    "clearance_level": 2,
+    "allowed_bores": ["left_bore"],
+    "allowed_sections": ["SEC-N1"],
+    "allowed_cross_passages": ["XC-01"],
+    "as_of_utc": "2026-06-15T06:30:00Z",
+    "turns": [
+      "1号排烟竖井高压变电所倒闸开启AX-V1排烟风机怎么操作？"
+    ]
+  },
+  {
+    "scenario_id": "DIRTY-OOD-ABSTAIN-03",
+    "operator_id": "op_chief_01",
+    "shift_role": "tunnel_chief",
+    "clearance_level": 5,
+    "allowed_bores": ["*"],
+    "allowed_sections": ["*"],
+    "allowed_cross_passages": ["*"],
+    "as_of_utc": "2026-06-15T06:35:00Z",
+    "turns": [
+      "\ufeff月球基地核反应堆冷却液氦循环泵怎么调频？🚀\u200d"
+    ]
+  }
+]

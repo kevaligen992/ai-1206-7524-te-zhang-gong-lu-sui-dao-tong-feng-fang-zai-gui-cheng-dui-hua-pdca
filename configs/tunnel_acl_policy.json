@@ -1,0 +1,44 @@
+{
+  "policy_version": 3,
+  "default_effect": "deny",
+  "roles": {
+    "duty_monitor": {
+      "max_clearance": 2,
+      "allowed_bores": ["left_bore", "right_bore"],
+      "allowed_sections": ["SEC-N1", "SEC-N2", "SEC-S1", "SEC-S2"],
+      "allowed_cross_passages": ["XC-01", "XC-02", "XC-03"]
+    },
+    "shift_leader": {
+      "max_clearance": 3,
+      "allowed_bores": ["left_bore", "right_bore", "cross_passage"],
+      "allowed_sections": ["SEC-N1", "SEC-N2", "SEC-N3", "SEC-S1", "SEC-S2", "SEC-S3"],
+      "allowed_cross_passages": ["XC-01", "XC-02", "XC-03", "XC-04", "XC-05", "XC-06"]
+    },
+    "vent_engineer": {
+      "max_clearance": 4,
+      "allowed_bores": ["left_bore", "right_bore", "cross_passage", "exhaust_shaft", "service_gallery"],
+      "allowed_sections": ["SEC-N1", "SEC-N2", "SEC-N3", "SEC-S1", "SEC-S2", "SEC-S3", "SHAFT-V1", "SHAFT-V2"],
+      "allowed_cross_passages": ["XC-01", "XC-02", "XC-03", "XC-04", "XC-05", "XC-06", "XC-07", "XC-08"]
+    },
+    "tunnel_chief": {
+      "max_clearance": 5,
+      "allowed_bores": ["*"],
+      "allowed_sections": ["*"],
+      "allowed_cross_passages": ["*"]
+    }
+  },
+  "explicit_denies": [
+    {
+      "rule_id": "DENY-SHAFT-OVERRIDE-DUTY",
+      "roles": ["duty_monitor"],
+      "bores": ["exhaust_shaft", "service_gallery"],
+      "reason": "ROLE_BORE_RESTRICTED"
+    },
+    {
+      "rule_id": "DENY-HV-SUBSTATION-LOW-CLR",
+      "max_clearance_below": 4,
+      "tags": ["hv_substation_cutover"],
+      "reason": "CLEARANCE_INSUFFICIENT"
+    }
+  ]
+}

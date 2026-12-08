@@ -1,0 +1,38 @@
+[
+  {
+    "query_id": "Q-N1-FIRE",
+    "relevant_clause_ids": ["SOP-N1-FIRE-V2-C1", "SOP-N1-FIRE-V2-C2"],
+    "predicted_clause_ids": ["SOP-N1-FIRE-V2-C1", "SOP-N1-FIRE-V2-C2"],
+    "grounded_sentences": 2,
+    "total_sentences": 2,
+    "revoked_cited": 0,
+    "acl_denied_cited": 0
+  },
+  {
+    "query_id": "Q-N2-FIRE-FOLLOWUP",
+    "relevant_clause_ids": ["SOP-N2-FIRE-V3-C1", "SOP-N2-FIRE-V3-C2"],
+    "predicted_clause_ids": ["SOP-N2-FIRE-V3-C1", "SOP-N2-FIRE-V3-C2"],
+    "grounded_sentences": 2,
+    "total_sentences": 2,
+    "revoked_cited": 0,
+    "acl_denied_cited": 0
+  },
+  {
+    "query_id": "Q-EMPTY-RELEVANT",
+    "relevant_clause_ids": [],
+    "predicted_clause_ids": ["SOP-S1-CO-V1-C1"],
+    "grounded_sentences": 0,
+    "total_sentences": 1,
+    "revoked_cited": 0,
+    "acl_denied_cited": 0
+  },
+  {
+    "query_id": "Q-EMPTY-PREDICTIONS",
+    "relevant_clause_ids": ["SOP-XC-PRESS-V2-C1"],
+    "predicted_clause_ids": [],
+    "grounded_sentences": 0,
+    "total_sentences": 0,
+    "revoked_cited": 0,
+    "acl_denied_cited": 0
+  }
+]

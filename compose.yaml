@@ -1,0 +1,16 @@
+services:
+  tunnel-vent-rag:
+    build: .
+    container_name: tunnel_vent_rag_api
+    environment:
+      TUNNEL_VENT_HOST: "0.0.0.0"
+      TUNNEL_VENT_PORT: "8000"
+      TUNNEL_VENT_DB_PATH: "/tmp/tunnel_vent_rag.sqlite3"
+      TUNNEL_VENT_EXPORT_DIR: "/tmp/tunnel_vent_exports"
+    ports:
+      - "20024:8000"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
