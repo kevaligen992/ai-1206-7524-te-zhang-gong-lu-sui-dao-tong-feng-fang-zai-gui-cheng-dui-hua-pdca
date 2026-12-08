@@ -1,7 +1,7 @@
 """Data contracts for SHA-256 hash-chained ventilation citation and refusal audit ledger."""
 
 from dataclasses import dataclass, field
-from typing import Dict, Tuple
+from typing import Dict, Optional, Tuple
 
 
 @dataclass(frozen=True)
@@ -24,6 +24,9 @@ class CitationLedgerEntry:
     recorded_at_utc: str
     prev_hash: str
     entry_hash: str
+    request_id: str = ""
+    issued_action_ids: Tuple[str, ...] = ()
+    issued_action_effects: Tuple[str, ...] = ()
 
     def canonical_payload(self) -> Dict[str, object]:
         return {
@@ -42,6 +45,9 @@ class CitationLedgerEntry:
             "cited_revoked_count": self.cited_revoked_count,
             "recorded_at_utc": self.recorded_at_utc,
             "prev_hash": self.prev_hash,
+            "request_id": self.request_id,
+            "issued_action_ids": list(self.issued_action_ids),
+            "issued_action_effects": list(self.issued_action_effects),
         }
 
     def to_dict(self) -> Dict[str, object]:
@@ -80,6 +86,7 @@ class LedgerSummarySnapshot:
     total_entries: int
     issued_count: int
     refused_count: int
+    partial_count: int
     total_acl_denied: int
     total_revoked_blocked: int
     total_cited_revoked: int
@@ -91,6 +98,7 @@ class LedgerSummarySnapshot:
             "total_entries": self.total_entries,
             "issued_count": self.issued_count,
             "refused_count": self.refused_count,
+            "partial_count": self.partial_count,
             "total_acl_denied": self.total_acl_denied,
             "total_revoked_blocked": self.total_revoked_blocked,
             "total_cited_revoked": self.total_cited_revoked,

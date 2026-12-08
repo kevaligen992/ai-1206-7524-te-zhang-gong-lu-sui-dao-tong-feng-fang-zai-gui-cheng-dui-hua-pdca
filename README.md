@@ -10,9 +10,9 @@
 - **管段权限前置裁剪 (`section_acl_pruner`)**：在 BM25 与稠密特征打分前，依据值班角色、密级、授权孔洞（左洞/右洞/横通道/排烟竖井）与管段范围过滤候选预案，按 `config_hash` 维护裁剪缓存。
 - **防灾预案修订链消环与半开窗解析 (`smoke_rev_resolver`)**：通过迭代式图遍历检测并打破修订链环路，统一 `Z` 与 `+08:00` 时区至 UTC 秒级半开区间 `[effective_start, effective_end)`，屏蔽 `superseded` / `revoked` 预案并检测重叠生效窗口。
 - **稀疏-稠密混合 RRF 秩融合 (`vent_clause_fuser`)**：对通过权限与有效窗校验的防灾条款同时计算 BM25 稀疏分与哈希语义余弦分，采用倒数排名融合（RRF）与 IPS 曝光纠偏，对单路原始分数正倍缩放完全不变。
-- **逐句溯源核验与自由能 OOD 拒识 (`tunnel_ground_check`)**：逐句比对风机编号、风速、风向与风阀动作参数并剔除无依据句子；基于平移稳定 LogSumExp / Helmholtz 自由能与领域特征距阈值触发分布式外（OOD）拒答。
+- **逐句溯源核验、联锁签发与自由能 OOD 拒识 (`tunnel_ground_check`)**：逐句比对风机编号、风速、风向与风阀状态并剔除无依据句子；对依赖关系做联锁闭包，独立可执行时局部签发（`PARTIAL_CHECKLIST_ISSUED`），前提缺失时停发整单（`STOPPED_INCONSISTENT_ACTIONS`），草稿写反风阀状态的动作一律不签发；基于平移稳定 LogSumExp / Helmholtz 自由能与领域特征距阈值触发分布式外（OOD）拒答。
 - **预案版本仓储与缓存联动失效 (`vent_edition_vault` + `vent_wal_store`)**：采用 SQLite WAL + `BEGIN IMMEDIATE` 乐观版本锁管理防灾预案发布、替代与撤销；遇到只读或被普通文件阻塞的数据库父路径时自动降级到临时库；每次版本变更重算 `config_hash` 并向权限裁剪器、修订解析器与引用台账广播失效。
-- **哈希链引用台账与原子导出 (`jetfan_cite_ledger`)**：以 SHA-256 哈希链持久化每次处置核对单与拒答记录，校验零作废引用不变量，并通过同目录临时文件 `flush + os.fsync + os.replace` 原子导出 JSON。
+- **哈希链引用台账与原子导出 (`jetfan_cite_ledger`)**：以 SHA-256 哈希链持久化每次处置核对单与拒答记录，逐条记录实际签发的动作及风阀/风速/风机生效值；以 `request_id` 幂等去重，签发回执丢失后重试同一请求不会重复记入签发。校验零作废引用不变量，并通过同目录临时文件 `flush + os.fsync + os.replace` 原子导出 JSON。
 - **离线检索与溯源评测 (`tunnel_rag_eval`)**：计算 `Recall@k`、`NDCG@k`、`MRR` 与逐句溯源覆盖率，对空相关集、空预测集与全负样本分桶给出显式状态码与零除保护。
 
 ## 快速运行

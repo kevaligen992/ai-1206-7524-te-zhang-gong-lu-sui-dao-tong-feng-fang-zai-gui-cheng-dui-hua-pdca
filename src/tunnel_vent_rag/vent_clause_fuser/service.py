@@ -138,6 +138,8 @@ class VentClauseFuserService:
                     rrf_score=rrf,
                     ips_debiased_score=ips_score,
                     matched_terms=matched,
+                    cross_passages=c.cross_passages,
+                    interlock_prerequisites=c.interlock_prerequisites,
                 )
             )
 

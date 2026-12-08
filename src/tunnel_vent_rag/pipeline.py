@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
-from .jetfan_cite_ledger import JetfanCiteLedgerService, LedgerExportReceipt
+from .jetfan_cite_ledger import CitationLedgerEntry, JetfanCiteLedgerService, LedgerExportReceipt
 from .jetfan_dialog_lexer import DialogContext, JetfanDialogLexerService, LexedDialogTurn
 from .section_acl_pruner import (
     AclPolicyConfig,
@@ -23,7 +23,7 @@ from .vent_edition_vault import (
     EditionTransitionResult,
     VentEditionVaultService,
 )
-from .vent_wal_store import VentWalStore
+from .vent_wal_store import VentWalStore, WalStoreSnapshot
 
 
 def _project_root() -> Path:
@@ -49,6 +49,25 @@ def default_sample_paths() -> Tuple[Path, Path, Path]:
 
 def _load_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _canonical_action_effect(action: object) -> str:
+    """Serialize the effective fan/speed/damper tuple of a signed action for the ledger."""
+    effect = action.effect  # type: ignore[attr-defined]
+    return json.dumps(
+        {
+            "clause_id": effect.clause_id,
+            "plan_id": effect.plan_id,
+            "edition_version": effect.edition_version,
+            "fan_ids": list(effect.fan_ids),
+            "wind_speed_mps": effect.wind_speed_mps,
+            "direction": effect.direction,
+            "damper_state": effect.damper_state,
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+    )
 
 
 class TunnelVentPipeline:
@@ -104,6 +123,7 @@ class TunnelVentPipeline:
         turn_index: int = 0,
         top_k: int = 4,
         candidate_draft: Optional[str] = None,
+        request_id: Optional[str] = None,
     ) -> Tuple[Dict[str, object], DialogContext]:
         self._turn_seq += 1
         turn_id = f"TURN-{self._turn_seq:04d}"
@@ -186,6 +206,9 @@ class TunnelVentPipeline:
                         direction=str(cl.get("direction", "forward")),
                         damper_state=str(cl.get("damper_state", "open")),
                         ips_weight=float(cl.get("ips_weight", 1.0)),
+                        interlock_prerequisites=tuple(
+                            str(p) for p in cl.get("interlock_prerequisites", ())
+                        ),
                     )
                 )
 
@@ -268,16 +291,42 @@ class TunnelVentPipeline:
                 dense_raw=hit.dense_raw,
                 rrf_score=hit.rrf_score,
                 matched_terms=hit.matched_terms,
+                cross_passages=hit.cross_passages,
+                interlock_prerequisites=hit.interlock_prerequisites,
             )
             for hit in fuse_result.hits
         ]
+        # A concurrent withdrawal may land between the retrieval window check and the
+        # signature; any ledger write is gated on a fresh issuance snapshot so a signed
+        # checklist can never cite a clause that was already invalid when it was signed.
+        issuance_snap = self.wal_store.load_snapshot()
+        valid_at_issuance = self._revalidate_snapshot_at_issuance(issuance_snap, as_of_utc)
         grounding_report = self.ground_checker.verify(
             query_text=lexed.cleaned_text,
             evidence_items=evidence_items,
             candidate_draft=candidate_draft,
+            valid_plan_ids=valid_at_issuance,
         )
 
-        # Step 6: Append to SHA-256 hash-chained citation & refusal ledger
+        if request_id:
+            prior = self.cite_ledger.find_by_request_id(request_id)
+            if prior is not None:
+                return (
+                    self._payload_from_prior_turn(
+                        prior,
+                        lexed=lexed,
+                        acl_result=acl_result,
+                        rev_result=rev_result,
+                        fuse_result=fuse_result,
+                        snap_config_hash=snap.config_hash,
+                        snap_version=snap.version,
+                    ),
+                    next_ctx,
+                )
+
+        # Step 6: Append the signed checklist. A retried issuance (same request_id)
+        # dedupes to the previously committed entry so a lost receipt never double
+        # records a signed checklist in the hash-chained ledger.
         ledger_entry = self.cite_ledger.append_record(
             turn_id=turn_id,
             operator_id=operator.operator_id,
@@ -289,7 +338,12 @@ class TunnelVentPipeline:
             cited_clause_ids=grounding_report.cited_clause_ids,
             acl_denied_plan_ids=acl_denied_ids,
             revoked_blocked_plan_ids=revoked_blocked_ids,
-            config_hash=snap.config_hash,
+            config_hash=issuance_snap.config_hash,
+            request_id=request_id,
+            issued_action_ids=tuple(a.cited_clause_id for a in grounding_report.issued_actions),
+            issued_action_effects=tuple(
+                _canonical_action_effect(a) for a in grounding_report.issued_actions
+            ),
         )
 
         payload = {
@@ -305,6 +359,71 @@ class TunnelVentPipeline:
         }
         return payload, next_ctx
 
+    def _revalidate_at_issuance(self, as_of_utc: str) -> Tuple[str, ...]:
+        """Re-run revision validity against the live vault immediately before signature."""
+        return self._revalidate_snapshot_at_issuance(self.wal_store.load_snapshot(), as_of_utc)
+
+    def _revalidate_snapshot_at_issuance(
+        self, snap: WalStoreSnapshot, as_of_utc: str
+    ) -> Tuple[str, ...]:
+        """Re-run revision validity over one vault snapshot at signing time.
+
+        This closes the race where a concurrent revoke/supersede lands between the
+        retrieval-time window check and the actual signing of the checklist: a clause
+        whose plan is no longer valid at issuance is dropped from signing.
+        """
+        nodes = [
+            RevisionEditionNode(
+                plan_id=str(ed["plan_id"]),
+                edition_version=int(ed.get("edition_version", 1)),
+                status=str(ed.get("status", "active")),
+                section_id=str(ed.get("section_id", "")),
+                bore=str(ed.get("bore", "")),
+                hazard_mode=str(ed.get("hazard_mode", "")),
+                effective_start_utc=str(ed["effective_start_utc"]),
+                effective_end_utc=str(ed["effective_end_utc"]),
+                supersedes_plan_id=ed.get("supersedes_plan_id"),
+                superseded_by=ed.get("superseded_by"),
+            )
+            for ed in snap.editions
+        ]
+        return self.rev_resolver.resolve(
+            editions=nodes,
+            as_of_utc=as_of_utc,
+            config_hash=snap.config_hash,
+        ).valid_plan_ids
+
+    def _payload_from_prior_turn(
+        self,
+        entry: CitationLedgerEntry,
+        *,
+        lexed: LexedDialogTurn,
+        acl_result: object,
+        rev_result: object,
+        fuse_result: object,
+        snap_config_hash: str,
+        snap_version: int,
+    ) -> Dict[str, object]:
+        """Re-emit the original signed checklist for a retried request without re-recording."""
+        return {
+            "turn_id": entry.turn_id,
+            "config_hash": entry.config_hash,
+            "vault_version": snap_version,
+            "lexed": lexed.to_dict(),
+            "acl_prune": acl_result.to_dict() if hasattr(acl_result, "to_dict") else acl_result,
+            "revision_resolve": rev_result.to_dict() if hasattr(rev_result, "to_dict") else rev_result,
+            "fusion": fuse_result.to_dict() if hasattr(fuse_result, "to_dict") else fuse_result,
+            "grounding": {
+                "decision": entry.decision,
+                "abstained": entry.abstained,
+                "abstain_reason": entry.abstain_reason or None,
+                "issued_action_ids": list(entry.issued_action_ids),
+                "issued_action_effects": list(entry.issued_action_effects),
+                "replayed_from_ledger": True,
+            },
+            "ledger_entry": entry.to_dict(),
+        }
+
     def ask_conversation(
         self,
         *,
@@ -312,6 +431,7 @@ class TunnelVentPipeline:
         operator: OperatorAclContext,
         as_of_utc: str = "2026-06-15T06:30:00Z",
         top_k: int = 4,
+        request_id: Optional[str] = None,
     ) -> Dict[str, object]:
         ctx = DialogContext()
         turn_results: List[Dict[str, object]] = []
@@ -323,6 +443,9 @@ class TunnelVentPipeline:
                 context=ctx,
                 turn_index=idx,
                 top_k=top_k,
+                request_id=(
+                    f"{request_id}#{idx}" if request_id and len(turns) > 1 else request_id
+                ),
             )
             turn_results.append(res)
         return {

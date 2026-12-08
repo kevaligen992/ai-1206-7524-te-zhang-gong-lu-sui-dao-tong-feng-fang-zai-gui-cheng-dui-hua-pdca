@@ -22,6 +22,7 @@ class ClauseCandidate:
     direction: str = "forward"
     damper_state: str = "open"
     ips_weight: float = 1.0
+    interlock_prerequisites: Tuple[str, ...] = ()
 
     def full_searchable_text(self) -> str:
         parts = [
@@ -81,6 +82,8 @@ class FusedClauseHit:
     rrf_score: float
     ips_debiased_score: float
     matched_terms: Tuple[str, ...] = ()
+    cross_passages: Tuple[str, ...] = ()
+    interlock_prerequisites: Tuple[str, ...] = ()
 
     def to_dict(self) -> Dict[str, object]:
         return {
@@ -102,6 +105,8 @@ class FusedClauseHit:
             "rrf_score": round(self.rrf_score, 8),
             "ips_debiased_score": round(self.ips_debiased_score, 8),
             "matched_terms": list(self.matched_terms),
+            "cross_passages": list(self.cross_passages),
+            "interlock_prerequisites": list(self.interlock_prerequisites),
         }
 
 

@@ -29,12 +29,15 @@
 | 分布外无关提问或高不确定候选logits | 未校准分数强行输出无关风机操作指令引发误操作 | 平移稳定 LogSumExp 计算 Helmholtz 自由能并联合领域距离门限拒答 | `src/tunnel_vent_rag/tunnel_ground_check/service.py` | `tests/test_tunnel_ground_check.py` |
 | 并发修订提交携旧版本号或库路径被普通文件阻塞 | 后提交覆盖最新预案或建库直接报错崩溃 | SQLite `BEGIN IMMEDIATE` 校验 `expected_version`；父路径被阻塞时降级临时库 | `src/tunnel_vent_rag/vent_wal_store.py` | `tests/test_vent_edition_vault.py` |
 | 预案发布/撤销后缓存仍保留旧版规则 | 下游继续使用旧 ACL、旧修订视图或旧台账摘要 | 变更生成新 `config_hash` 并主动失效权限裁剪、修订解析与引用台账三处缓存 | `src/tunnel_vent_rag/vent_edition_vault/service.py` | `tests/test_vent_edition_vault.py` |
+| 核对单草稿写反风阀开/关，或动作间存在联锁前提 | 单独删掉一条风阀动作使横通道联锁失去前提，或把反向风阀状态当作可执行动作签发 | 逐句检测风阀状态矛盾并禁止签发该动作；对联锁依赖做闭包，独立动作可局部签发、无可执行前提时停发整单 | `src/tunnel_vent_rag/tunnel_ground_check/service.py` | `tests/test_interlock_issuance.py` |
+| 签发与预案撤回并发，或签发回执丢失后重试 | 核对单引用签发时已失效条款，或台账重复记入同一签发 | 签发前以同一仓储快照重校验有效窗，失效条款不得被引用；`request_id` 幂等重放不重复入账 | `src/tunnel_vent_rag/pipeline.py` + `src/tunnel_vent_rag/jetfan_cite_ledger/service.py` | `tests/test_interlock_issuance.py` |
 | 离线评测遇到空相关集或全负例分桶 | 计算 Recall/NDCG 时触发除零异常或指标虚高 | 显式划分 `EMPTY_RELEVANT_SET`、`EMPTY_PREDICTIONS` 与 `ALL_NEGATIVE_BUCKET` 安全分桶 | `src/tunnel_vent_rag/tunnel_rag_eval/service.py` | `tests/test_tunnel_rag_eval.py` |
 
 ## 4. 核心一致性与工程不变式
 - **权限与失效前置不变式**：`section_acl_pruner` 与 `smoke_rev_resolver` 必须在 `vent_clause_fuser` 之前执行；任何 `status in {"superseded", "revoked"}` 或未获授权的预案不得进入评分器与引用列表。
 - **版本单调与配置指纹一致性**：每次预案版本变更通过 `BEGIN IMMEDIATE` 单调递增全局版本号并更新 `config_hash`，下游缓存键与该指纹严格绑定。
 - **台账可校验与原子导出**：台账链满足 `prev_hash[k] == entry_hash[k-1]`，导出使用同目录临时文件 `flush + os.fsync + os.replace` 确保断电不产生半截文件。
+- **签发动作可核对与幂等**：台账逐条记录 `issued_action_ids` 与 `issued_action_effects`（风机编号、风速、风向、风阀状态），可据此核对实际签发动作；同一 `request_id` 重试返回既有台账条目而不追加入账。
 
 ## 5. 当前范围与运行边界
 - 纯 Python 3.11 标准库离线自足运行，不依赖外网向量模型服务或第三方数据库驱动。

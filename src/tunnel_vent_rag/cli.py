@@ -39,6 +39,7 @@ def build_parser() -> argparse.ArgumentParser:
     ask_p.add_argument("--cross-passages", default="XC-01,XC-02,XC-03")
     ask_p.add_argument("--as-of", default="2026-06-15T06:30:00Z")
     ask_p.add_argument("--top-k", type=int, default=4)
+    ask_p.add_argument("--request-id", default=None, help="Idempotency key for replayed issuance.")
 
     ed_p = sub.add_parser("edition", help="Inspect or mutate SOP editions with WAL optimistic lock.")
     ed_p.add_argument("--action", choices=["inventory", "publish", "supersede", "revoke"], default="inventory")
@@ -81,6 +82,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             operator=op,
             as_of_utc=args.as_of,
             top_k=args.top_k,
+            request_id=args.request_id,
         )
     elif args.command == "edition":
         if args.action == "inventory":

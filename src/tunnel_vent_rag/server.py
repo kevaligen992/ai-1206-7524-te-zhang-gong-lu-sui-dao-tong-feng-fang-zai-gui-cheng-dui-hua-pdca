@@ -204,7 +204,16 @@ class TunnelVentRequestHandler(BaseHTTPRequestHandler):
         query = body.get("query")
         if not isinstance(query, str) or not query.strip():
             raise BadRequestError("'query' or 'turns' is required.")
-        res, _ = pipeline.ask_turn(query=query, operator=op, as_of_utc=as_of, top_k=top_k)
+        request_id = body.get("request_id")
+        if request_id is not None and (not isinstance(request_id, str) or not request_id.strip()):
+            raise BadRequestError("'request_id' must be a non-empty string when supplied.")
+        res, _ = pipeline.ask_turn(
+            query=query,
+            operator=op,
+            as_of_utc=as_of,
+            top_k=top_k,
+            request_id=request_id,
+        )
         self._send_json(HTTPStatus.OK, res)
 
     def _handle_acl_prune(self, pipeline: TunnelVentPipeline, body: Dict[str, Any]) -> None:

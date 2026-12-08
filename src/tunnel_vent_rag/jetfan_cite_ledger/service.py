@@ -29,6 +29,7 @@ class JetfanCiteLedgerService:
     def __init__(self, initial_config_hash: str = "seed-init") -> None:
         self._active_config_hash = initial_config_hash
         self._entries: List[CitationLedgerEntry] = []
+        self._request_index: Dict[str, CitationLedgerEntry] = {}
         self._summary_cache: Dict[Tuple[str, int], LedgerSummarySnapshot] = {}
         self._invalidations: int = 0
 
@@ -62,9 +63,18 @@ class JetfanCiteLedgerService:
         revoked_blocked_plan_ids: Sequence[str] = (),
         config_hash: Optional[str] = None,
         recorded_at_utc: Optional[str] = None,
+        request_id: Optional[str] = None,
+        issued_action_ids: Sequence[str] = (),
+        issued_action_effects: Sequence[str] = (),
     ) -> CitationLedgerEntry:
         if not turn_id or not operator_id:
             raise ValueError("turn_id and operator_id must be non-empty.")
+
+        if request_id:
+            existing = self._request_index.get(request_id)
+            if existing is not None:
+                # A retried issuance whose receipt was lost must not double-record the grant.
+                return existing
 
         effective_hash = config_hash or self._active_config_hash
         if effective_hash != self._active_config_hash:
@@ -94,6 +104,9 @@ class JetfanCiteLedgerService:
             "cited_revoked_count": cited_revoked,
             "recorded_at_utc": ts,
             "prev_hash": prev_hash,
+            "request_id": request_id or "",
+            "issued_action_ids": list(issued_action_ids),
+            "issued_action_effects": list(issued_action_effects),
         }
         entry_hash = _compute_entry_hash(draft_payload)
         entry = CitationLedgerEntry(
@@ -113,10 +126,19 @@ class JetfanCiteLedgerService:
             recorded_at_utc=ts,
             prev_hash=prev_hash,
             entry_hash=entry_hash,
+            request_id=request_id or "",
+            issued_action_ids=tuple(issued_action_ids),
+            issued_action_effects=tuple(issued_action_effects),
         )
         self._entries.append(entry)
+        if request_id:
+            self._request_index[request_id] = entry
         self._summary_cache.clear()
         return entry
+
+    def find_by_request_id(self, request_id: str) -> Optional[CitationLedgerEntry]:
+        """Return the previously committed entry for a retried request, if any."""
+        return self._request_index.get(request_id)
 
     def list_entries(self) -> Tuple[CitationLedgerEntry, ...]:
         return tuple(self._entries)
@@ -134,6 +156,7 @@ class JetfanCiteLedgerService:
                 total_entries=cached.total_entries,
                 issued_count=cached.issued_count,
                 refused_count=cached.refused_count,
+                partial_count=cached.partial_count,
                 total_acl_denied=cached.total_acl_denied,
                 total_revoked_blocked=cached.total_revoked_blocked,
                 total_cited_revoked=cached.total_cited_revoked,
@@ -142,6 +165,7 @@ class JetfanCiteLedgerService:
 
         issued = sum(1 for e in self._entries if not e.abstained)
         refused = sum(1 for e in self._entries if e.abstained)
+        partial = sum(1 for e in self._entries if e.decision == "PARTIAL_CHECKLIST_ISSUED")
         acl_denied = sum(len(e.acl_denied_plan_ids) for e in self._entries)
         revoked_blocked = sum(len(e.revoked_blocked_plan_ids) for e in self._entries)
         cited_revoked = sum(e.cited_revoked_count for e in self._entries)
@@ -151,6 +175,7 @@ class JetfanCiteLedgerService:
             total_entries=len(self._entries),
             issued_count=issued,
             refused_count=refused,
+            partial_count=partial,
             total_acl_denied=acl_denied,
             total_revoked_blocked=revoked_blocked,
             total_cited_revoked=cited_revoked,
